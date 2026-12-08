@@ -8,73 +8,9 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Smart City Route Planner",
-    page_icon="🚦",
+    page_icon=":material/traffic:",
     layout="wide",
 )
-
-st.markdown(
-    """
-    <style>
-    [data-testid="stAppViewContainer"] {
-        background: #f5f7fb;
-    }
-
-    [data-testid="stHeader"] {
-        background: transparent;
-    }
-
-    .block-container {
-        max-width: 1760px;
-        padding: 1.1rem 1.6rem 1rem;
-    }
-
-    [data-testid="stSidebar"] {
-        min-width: 17rem;
-        max-width: 18rem;
-    }
-
-    h1 {
-        letter-spacing: -0.035em;
-        padding-bottom: 0.1rem;
-    }
-
-    [data-testid="stMetric"] {
-        background: #ffffff;
-        border: 1px solid #e6eaf0;
-        border-radius: 0.7rem;
-        padding: 0.7rem 0.85rem;
-    }
-
-    [data-testid="stMetricLabel"] {
-        color: #536176;
-    }
-
-    @media (max-width: 1200px) {
-        .block-container {
-            padding: 0.9rem 1rem 0.8rem;
-        }
-
-        [data-testid="stSidebar"] {
-            min-width: 15rem;
-            max-width: 16rem;
-        }
-    }
-
-    @media (max-width: 850px) {
-        .block-container {
-            padding: 0.75rem 0.8rem;
-        }
-
-        [data-testid="stSidebar"] {
-            min-width: 0;
-            max-width: none;
-        }
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 
 COORDINATES = {
     "A": (0, 3),
@@ -303,7 +239,7 @@ def draw_city(city, route=None):
 
     fig, ax = plt.subplots(figsize=(9, 5))
     nx.draw_networkx_nodes(
-        graph, COORDINATES, node_size=850, node_color="#b9e3f2", ax=ax
+        graph, COORDINATES, node_size=850, node_color="#CDEAF7", ax=ax
     )
     nx.draw_networkx_labels(
         graph, COORDINATES, font_size=11, font_weight="bold", ax=ax
@@ -312,7 +248,7 @@ def draw_city(city, route=None):
         graph,
         COORDINATES,
         edgelist=open_edges,
-        edge_color="#667085",
+        edge_color="#6B879A",
         width=2,
         ax=ax,
     )
@@ -320,7 +256,7 @@ def draw_city(city, route=None):
         graph,
         COORDINATES,
         edgelist=closed_edges,
-        edge_color="#f79009",
+        edge_color="#B45309",
         style="dashed",
         width=2,
         ax=ax,
@@ -331,15 +267,33 @@ def draw_city(city, route=None):
             graph,
             COORDINATES,
             edgelist=list(zip(route, route[1:])),
-            edge_color="#e5484d",
+            edge_color="#0369A1",
             width=4,
             ax=ax,
         )
 
     nx.draw_networkx_edge_labels(
-        graph, COORDINATES, edge_labels=edge_labels, font_size=8, ax=ax
+        graph,
+        COORDINATES,
+        edge_labels=edge_labels,
+        font_size=9,
+        font_color="#17324D",
+        bbox={
+            "facecolor": "#F5FAFD",
+            "edgecolor": "none",
+            "alpha": 0.95,
+            "pad": 1.5,
+        },
+        ax=ax,
     )
-    ax.set_title("Fictional road network — distance and estimated time")
+    fig.patch.set_facecolor("#F5FAFD")
+    ax.set_facecolor("#F5FAFD")
+    ax.set_title(
+        "Fictional road network — distance and estimated time",
+        color="#17324D",
+        fontsize=12,
+        pad=14,
+    )
     ax.axis("off")
     fig.tight_layout()
     return fig
@@ -350,7 +304,7 @@ if "city" not in st.session_state:
 
 city = st.session_state.city
 
-st.title("🚦 Smart City Route Planner")
+st.title("Smart City Route Planner", icon=":material/traffic:")
 st.caption(
     "Plan routes on a fictional road network. Traffic and travel times are "
     "simulated; no live traffic data is used."
@@ -446,7 +400,18 @@ with route_column:
                 )
 
 with map_column:
-    st.pyplot(draw_city(city, path), width="stretch")
+    st.pyplot(
+        draw_city(city, path),
+        width="stretch",
+        alt=(
+            "Current recommended route on the fictional city road network. "
+            "Road labels show distance and estimated travel time; dashed "
+            "amber roads are closed."
+        ),
+    )
+    st.caption(
+        "Blue highlights the recommended route. Dashed amber roads are closed."
+    )
 
 with st.expander("Compare all algorithms", expanded=False):
     st.write(f"Routes from **{origin}** to **{destination}**:")
@@ -475,7 +440,15 @@ with st.expander("Compare all algorithms", expanded=False):
                 "Expanded intersections": candidate_expanded,
             }
         )
-    st.dataframe(comparison, hide_index=True, width="stretch")
+    st.dataframe(
+        comparison,
+        hide_index=True,
+        width="stretch",
+        alt=(
+            f"Route comparison for intersections {origin} to {destination}, "
+            "showing paths, distances, estimated times, and expanded nodes."
+        ),
+    )
     st.caption(
         "BFS finds a route with the fewest road segments. DFS is not guaranteed "
         "to find the least-cost route; UCS and A* optimize the selected measure."

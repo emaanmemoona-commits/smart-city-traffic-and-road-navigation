@@ -3,7 +3,8 @@
 A route-planning simulator for a fictional road network. Choose an origin and
 destination, optimize for distance or estimated travel time, compare BFS, DFS,
 UCS, and A*, and simulate traffic changes or road closures. Traffic is
-simulated; this project does not use live traffic data.
+simulated; this project does not use live traffic data. The interface uses a
+sky-blue palette in both light and dark appearance modes.
 
 ## Run locally
 
